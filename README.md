@@ -1,26 +1,36 @@
-# Stock Prediction using LSTM 
-  Tried to predict the stock price of Microsoft using historical data. I have used tactics from Machine learning and blend them with components of deep learning to create a time Series Analysis Model using LSTM. 
+# Can an LSTM beat the previous MSFT close?
 
+On the 62 held-out trading dates in this run, the previous closing price was more accurate.
 
-- LSTM (Long short term memory):  
-    - It is a type of recurrent neural network(RNN) designed to better handle sequence of data, especially when long term dependencies are important
+| One-day forecast | MAE (USD) | RMSE (USD) |
+| --- | ---: | ---: |
+| Previous closing price | 0.818 | 1.187 |
+| Two-layer LSTM | 1.064 | 1.445 |
 
-    - LSTMs have special units called memory cells, which allow them to remember information for longer periods compared to traditional RNNs.
+Lower values mean smaller errors. This is an educational experiment with historical prices.
 
-- It has following applications : Time seires prediction, natural lanuage processing, speech recognition
+## Reproduce the comparison
 
-- LSTM uses three types of gates:
-  1. Forget Gate: Decides which information to discard from the cell state.
-  2. Input Gate: upfates the cell state with new information.
-  3. Output Gate: Determines what the next hidden state will be, which infulences the output and the next time step. 
+Use Python 3.11–3.13 in an isolated environment from the repository root.
 
+```sh
+python -m pip install -r requirements.txt
+python -m jupyter lab stockpredic.ipynb
+```
 
-## Model Summary
-  1. Create a container
-  2. First brain(LSTM Layer1): add a brain that remember things in sequence.
-  3. Second Brain(LSTM Layer2): Add another brain that makes decision based on th first brain.
-  4. Decision Making(Dense Layer): Add a layer that decides what to do with the brains' thoughts.
-  5. Half Helpers Resting(dropout): Let half of the helpers rest to avoid mistakes.
-  6. Final Answer(Dense Layer): Add the final decisioon making part.
-  7. Toy review(Model Summary): Check how well the toy was built.
-  8. Learning Instruction(compile): Teach the toy how to improve its guesses.
+Run the [notebook](stockpredic.ipynb) top to bottom. The model uses 60 preceding
+sessions, two 64-unit LSTM layers, 20 epochs and seed 42. Results may vary by hardware.
+Outputs are cleared in Git. The final cells compute errors and plot both methods.
+
+## Data and split
+
+Input is the existing [MicrosoftStock.csv](MicrosoftStock.csv), 1,259 MSFT rows
+from 2013-02-08 to 2018-02-07. The upstream provider and redistribution terms
+are unverified. No additional data is downloaded.
+
+- Chronological split at the first 1,197 observations (95% rounded up).
+- Fit the scaler on that prefix only. A regression check changes all held-out
+  prices and verifies that every scaled training input stays identical.
+- Test from 2017-11-08 through 2018-02-07. Each one-day forecast can use
+  earlier observed closing prices, including those from earlier test days.
+  The baseline uses the prior session’s close on the same dates.
